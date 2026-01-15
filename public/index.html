@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Blog API</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 20px;
+      background-color: #f4f4f9;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .container {
+      width: 80%;
+      margin: 0 auto;
+    }
+
+    .form-container, .blogs-container {
+      background-color: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+      margin-bottom: 20px;
+    }
+
+    input, textarea {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 10px 15px;
+      background-color: #4CAF50;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    button:hover {
+      background-color: #45a049;
+    }
+
+    pre {
+      background-color: #f4f4f4;
+      padding: 10px;
+      border-radius: 5px;
+      overflow: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .blog-list {
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #fff;
+      border-radius: 5px;
+    }
+
+    .blog-item {
+      padding: 10px;
+      margin-bottom: 10px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      background-color: #f9f9f9;
+    }
+
+    .blog-item h3 {
+      margin: 0;
+    }
+
+    .blog-item p {
+      margin: 5px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Blog API Test</h1>
+
+    <!-- Create Blog Form -->
+    <div class="form-container">
+      <h2>Create a New Blog Post</h2>
+      <input id="title" placeholder="Title" type="text"><br><br>
+      <textarea id="body" placeholder="Body" rows="4"></textarea><br><br>
+      <input id="author" placeholder="Author" type="text"><br><br>
+      <button onclick="createBlog()">Create</button>
+    </div>
+
+    <!-- Load Blogs -->
+    <div class="blogs-container">
+      <h2>All Blogs</h2>
+      <button onclick="getBlogs()">Load Blogs</button>
+      <div id="blog-list" class="blog-list"></div>
+    </div>
+  </div>
+
+  <script>
+    async function createBlog() {
+      const title = document.getElementById('title').value;
+      const body = document.getElementById('body').value;
+      const author = document.getElementById('author').value;
+
+      const res = await fetch('/blogs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title, body, author })
+      });
+
+      const data = await res.json();
+      alert("Blog Created: " + data.title);
+      clearForm(); // Clear form fields after submission
+    }
+
+    async function getBlogs() {
+      const res = await fetch('/blogs');
+      const data = await res.json();
+      displayBlogs(data);
+    }
+
+    function displayBlogs(blogs) {
+      const blogList = document.getElementById('blog-list');
+      blogList.innerHTML = ''; // Clear the existing list
+
+      blogs.forEach(blog => {
+        const blogItem = document.createElement('div');
+        blogItem.classList.add('blog-item');
+        blogItem.innerHTML = `
+          <h3>${blog.title}</h3>
+          <p><strong>Author:</strong> ${blog.author}</p>
+          <p>${blog.body}</p>
+        `;
+        blogList.appendChild(blogItem);
+      });
+    }
+
+    function clearForm() {
+      document.getElementById('title').value = '';
+      document.getElementById('body').value = '';
+      document.getElementById('author').value = '';
+    }
+  </script>
+</body>
+</html>
