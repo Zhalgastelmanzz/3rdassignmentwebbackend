@@ -53,3 +53,9 @@ app.get('/blogs', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}`);
 });
+
+app.use((err, req, res, next) => {
+  res.status(500).json({ message: 'Unexpected server error' });
+});
+const blogRoutes = require('./routes/blogRoutes');
+app.use('/blogs', blogRoutes);
